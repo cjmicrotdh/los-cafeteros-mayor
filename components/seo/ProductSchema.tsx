@@ -7,8 +7,8 @@ export default function ProductSchema() {
     '@type': 'WholesaleStore',
     name: 'LOS CAFETEROS',
     description: 'Feria de Hortalizas y Frutas al Mayor en Caracas.',
-    url: 'https://los-cafeteros-mayor.vercel.app',
-    image: 'https://los-cafeteros-mayor.vercel.app/logo-cropped.png',
+    url: 'https://los-cafeteros-mayor-omega.vercel.app',
+    image: 'https://los-cafeteros-mayor-omega.vercel.app/logo-cropped.png',
     telephone: '+584247087749',
     address: {
       '@type': 'PostalAddress',
