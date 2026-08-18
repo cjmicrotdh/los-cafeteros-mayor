@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, ReactNode, useState, useMemo } from 'react';
+import React, { createContext, useContext, ReactNode, useState, useMemo, useEffect } from 'react';
 import { useBcvRate } from '../hooks/useBcvRate';
 import { useStock } from '../hooks/useStock';
 import { useCart } from '../hooks/useCart';
@@ -70,6 +70,43 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     phone: '',
   });
 
+  // Rehydrate saved customer / restaurant details from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('loscafeteros_billing');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            setBillingData({
+              restName: typeof parsed.restName === 'string' ? parsed.restName : '',
+              rif: typeof parsed.rif === 'string' ? parsed.rif : '',
+              zone: typeof parsed.zone === 'string' ? parsed.zone : '',
+              phone: typeof parsed.phone === 'string' ? parsed.phone : '',
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('[StoreContext] Could not parse saved billingData:', err);
+      }
+    }
+  }, []);
+
+  // Save customer billing data to localStorage when updated
+  const updateBillingData: React.Dispatch<React.SetStateAction<BillingData>> = (action) => {
+    setBillingData((prev) => {
+      const next = typeof action === 'function' ? action(prev) : action;
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('loscafeteros_billing', JSON.stringify(next));
+        } catch (e) {
+          console.warn('[StoreContext] Error saving billingData to localStorage:', e);
+        }
+      }
+      return next;
+    });
+  };
+
   const value = useMemo(
     () => ({
       bcvRate,
@@ -82,7 +119,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       cart,
       cartCount,
       billingData,
-      setBillingData,
+      setBillingData: updateBillingData,
       addToCart,
       updateCartItemQuantity: updateQty,
       removeFromCart: removeItem,
