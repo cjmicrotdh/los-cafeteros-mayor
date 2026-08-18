@@ -233,272 +233,6 @@ export default function CartDrawer() {
     }, 800);
   };
 
-  // Renderizador de la Lista de Productos (Items)
-  const renderItemsSection = () => (
-    <div className="drawer-items-column-content">
-      {/* Caja de Progreso de Descuento por Volumen */}
-      <div className="cart-wholesale-progress-box">
-        <div className="progress-info">
-          <span className="progress-title">
-            <Scale size={14} color="var(--color-verde-hoja-dark)" /> 
-            Tarifa Mayorista por Rubro (30+ kg)
-          </span>
-          <span className="progress-count-pill">
-            <strong>{wholesaleItemsCount} de {cart.length}</strong> al Mayor
-          </span>
-        </div>
-        <div className="progress-bar-bg">
-          <div
-            className="progress-bar-fill"
-            style={{ width: `${Math.min(100, (wholesaleItemsCount / Math.max(1, cart.length)) * 100)}%` }}
-          ></div>
-        </div>
-        {totalSavingsUsd > 0 ? (
-          <p className="progress-status-msg text-success">
-            <Sparkles size={13} className="inline-sparkle" /> 
-            ¡Ahorras <strong>${totalSavingsUsd.toFixed(2)} USD</strong> en este pedido!
-          </p>
-        ) : (
-          <p className="progress-status-msg">
-            💡 Agrega 30 kg o más de un rubro para activar su tarifa especial al mayor.
-          </p>
-        )}
-      </div>
-
-      <div className="cart-items-header-bar">
-        <span>Rubros agregados ({cart.length})</span>
-        <button className="btn-clear-all" onClick={onClearCart} title="Vaciar cotización">
-          <Trash2 size={13} /> Vaciar lista
-        </button>
-      </div>
-
-      <div className="cart-items-list-v2">
-        {cart.map((item) => {
-          const prod = item.product;
-          const qty = parseFloat(String(item.qty)) || 0;
-          const minWholesaleQty = prod.minWholesaleQty || 30;
-          const isWholesale = qty >= minWholesaleQty;
-          const unitPrice = isWholesale ? prod.priceMayor : prod.priceDetal;
-          const itemSubtotal = unitPrice * qty;
-          const savingPercent = prod.priceDetal > 0
-            ? Math.round(((prod.priceDetal - prod.priceMayor) / prod.priceDetal) * 100)
-            : 0;
-
-          return (
-            <div key={prod.id} className={`cart-item-card ${isWholesale ? 'item-wholesale-active' : ''}`}>
-              <div className="item-card-top">
-                <div className="item-emoji">{prod.emoji}</div>
-                <div className="item-meta">
-                  <div className="item-title">{prod.name}</div>
-                  <div className="item-unit-rate">
-                    <span className="item-rate-cost">${unitPrice.toFixed(2)} / {prod.unit}</span>
-                    {isWholesale ? (
-                      <span className="badge-wholesale-inline">✨ Al Mayor (-{savingPercent}%)</span>
-                    ) : (
-                      <span className="badge-detal-inline">Detal</span>
-                    )}
-                  </div>
-                </div>
-                <div className="item-total-col">
-                  <div className="item-subtotal-val">${itemSubtotal.toFixed(2)}</div>
-                  <button
-                    className="btn-remove-item"
-                    onClick={() => onRemoveItem(prod.id)}
-                    title="Eliminar rubro"
-                    aria-label={`Eliminar ${prod.name}`}
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="item-card-bottom">
-                <QuantitySelector
-                  value={item.qty}
-                  onChange={(newQty) => {
-                    if (newQty !== '' && parseFloat(String(newQty)) <= 0) onRemoveItem(prod.id);
-                    else onUpdateQty(prod.id, newQty);
-                  }}
-                  unit={prod.unit}
-                  min={0}
-                  max={999}
-                  showQuickPills={true}
-                  isWholesaleActive={isWholesale}
-                  minWholesaleQty={minWholesaleQty}
-                  savingPercent={savingPercent}
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-
-  // Renderizador del Formulario de Despacho
-  const renderDispatchSection = () => (
-    <div className="drawer-dispatch-column-content">
-      <div className="dispatch-info-banner">
-        <div className="dispatch-banner-header">
-          <ClipboardList size={16} color="var(--color-verde-hoja-dark)" />
-          <div>
-            <h4>Datos del Cliente & Despacho</h4>
-            <p>Ingresa tus datos para coordinar el pesaje exacto y horario de entrega en Caracas.</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="restaurant-form-section-v2">
-        <div className="form-group-enhanced">
-          <label className="form-label-enhanced">
-            <Building size={13} color="var(--color-verde-hoja)" />
-            <span>Nombre / Restaurante o Comercio <strong>*</strong></span>
-          </label>
-          <input
-            type="text"
-            className={`form-input-enhanced ${showValidationErrors && !billingData?.restName?.trim() ? 'input-error' : ''}`}
-            placeholder="Ej: Trattoria Bellini / Juan Pérez"
-            value={billingData?.restName || ''}
-            onChange={(e) => handleBillingChange('restName', e.target.value)}
-          />
-          {showValidationErrors && !billingData?.restName?.trim() && (
-            <span className="field-error-msg">Ingresa el nombre del cliente o restaurante</span>
-          )}
-        </div>
-
-        <div className="form-row-2col">
-          <div className="form-group-enhanced">
-            <label className="form-label-enhanced">
-              <FileText size={13} color="rgba(13, 13, 13, 0.45)" />
-              <span>RIF o Cédula</span>
-            </label>
-            <input
-              type="text"
-              className="form-input-enhanced"
-              placeholder="Ej: J-12345678-0"
-              value={billingData?.rif || ''}
-              onChange={(e) => handleBillingChange('rif', e.target.value)}
-            />
-          </div>
-
-          <div className="form-group-enhanced">
-            <label className="form-label-enhanced">
-              <Phone size={13} color="rgba(13, 13, 13, 0.45)" />
-              <span>Teléfono WhatsApp</span>
-            </label>
-            <input
-              type="tel"
-              className="form-input-enhanced"
-              placeholder="Ej: 0414-1234567"
-              value={billingData?.phone || ''}
-              onChange={(e) => handleBillingChange('phone', e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="form-group-enhanced">
-          <label className="form-label-enhanced">
-            <MapPin size={13} color="var(--color-verde-hoja)" />
-            <span>Zona de Despacho en Caracas <strong>*</strong></span>
-          </label>
-          <input
-            type="text"
-            className={`form-input-enhanced ${showValidationErrors && !billingData?.zone?.trim() ? 'input-error' : ''}`}
-            placeholder="Ej: Las Mercedes, Calle París..."
-            value={billingData?.zone || ''}
-            onChange={(e) => handleBillingChange('zone', e.target.value)}
-          />
-          {showValidationErrors && !billingData?.zone?.trim() && (
-            <span className="field-error-msg">Indica la zona o dirección de entrega</span>
-          )}
-
-          {/* Píldoras de Selección Rápida */}
-          <div className="quick-zones-container">
-            <span className="quick-zones-label">Sugerencias rápidas:</span>
-            <div className="quick-zones-list">
-              {POPULAR_ZONES.map((zone) => {
-                const isSelected = billingData?.zone?.toLowerCase().includes(zone.toLowerCase());
-                return (
-                  <button
-                    key={zone}
-                    type="button"
-                    className={`quick-zone-pill ${isSelected ? 'zone-pill-active' : ''}`}
-                    onClick={() => handleSelectZone(zone)}
-                  >
-                    {zone}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className="form-group-enhanced">
-          <label className="form-label-enhanced">
-            <ClipboardList size={13} color="rgba(13, 13, 13, 0.45)" />
-            <span>Observaciones / Preferencias</span>
-          </label>
-          <textarea
-            rows={2}
-            className="form-textarea-enhanced"
-            placeholder="Ej: Pimentones bien verdes, tomates firmes..."
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-        </div>
-
-        <div className="saved-data-notice">
-          <span>💾 Tus datos se guardan en tu dispositivo para futuros pedidos.</span>
-        </div>
-      </div>
-    </div>
-  );
-
-  // Renderizador de Resumen de Cotización (Elegante y Proporcional)
-  const renderSummaryCard = () => (
-    <div className="quote-summary-card">
-      <div className="summary-compact-rows">
-        <div className="summary-compact-row">
-          <span>Subtotal Detal:</span>
-          <span>{formatUSD(subtotalDetalUsd)}</span>
-        </div>
-        {totalSavingsUsd > 0 && (
-          <div className="summary-compact-row saving-compact-row">
-            <span><Percent size={12} /> Ahorro Al Mayor:</span>
-            <span className="saving-val">-{formatUSD(totalSavingsUsd)}</span>
-          </div>
-        )}
-        <div className="summary-compact-row total-compact-row">
-          <span className="total-title">Total Estimado USD:</span>
-          <span className="total-val-usd">{formatUSD(totalUsd)}</span>
-        </div>
-        <div className="summary-compact-row bcv-compact-row">
-          <span>Ref. BCV ({activeBcvRate.toFixed(2)} Bs/$):</span>
-          <span className="bcv-val-bs">{formatVES(totalUsd, activeBcvRate)}</span>
-        </div>
-      </div>
-
-      <button 
-        type="button" 
-        className="btn btn-whatsapp btn-send-quote" 
-        onClick={handleSendWhatsapp}
-      >
-        <Send size={16} />
-        <span>Enviar Cotización a WhatsApp</span>
-      </button>
-
-      {showValidationErrors && (!billingData?.restName?.trim() || !billingData?.zone?.trim()) && (
-        <div className="validation-alert-banner">
-          ⚠️ Completa el <strong>Nombre</strong> y la <strong>Zona de Despacho</strong> arriba para enviar tu cotización.
-        </div>
-      )}
-
-      <p className="whatsapp-disclaimer">
-        🚚 Confirmación inmediata de disponibilidad, peso exacto y horario de entrega.
-      </p>
-    </div>
-  );
-
   return (
     <div className="drawer-overlay">
       <div className="cart-drawer cart-drawer-content">
@@ -506,7 +240,7 @@ export default function CartDrawer() {
         <div className="drawer-header">
           <div className="drawer-title-group">
             <div className="drawer-header-icon-wrapper">
-              <ShoppingCart size={20} color="var(--color-verde-hoja)" />
+              <ShoppingCart size={22} color="var(--color-verde-hoja)" />
             </div>
             <div>
               <h3>Cotización de Pedido</h3>
@@ -518,15 +252,15 @@ export default function CartDrawer() {
           </button>
         </div>
 
-        {/* Barra de Pasos para Móviles */}
+        {/* Pestañas Superiores de Igual Tamaño (50% / 50%) */}
         {cart.length > 0 && (
-          <div className="drawer-steps-nav mobile-only-steps">
+          <div className="drawer-steps-nav">
             <button
               type="button"
               className={`drawer-step-tab ${activeStep === 'items' ? 'active' : ''}`}
               onClick={() => setActiveStep('items')}
             >
-              <ShoppingBag size={15} />
+              <ShoppingBag size={17} />
               <span>1. Rubros ({cart.length})</span>
             </button>
             <button
@@ -534,9 +268,9 @@ export default function CartDrawer() {
               className={`drawer-step-tab ${activeStep === 'checkout' ? 'active' : ''}`}
               onClick={() => setActiveStep('checkout')}
             >
-              <ClipboardList size={15} />
-              <span>2. Despacho</span>
-              {isCustomerInfoValid && <CheckCircle2 size={13} className="tab-valid-icon" />}
+              <ClipboardList size={17} />
+              <span>2. Datos de Despacho</span>
+              {isCustomerInfoValid && <CheckCircle2 size={15} className="tab-valid-icon" />}
             </button>
           </div>
         )}
@@ -545,7 +279,7 @@ export default function CartDrawer() {
           {cart.length === 0 ? (
             <div className="empty-cart-view">
               <div className="empty-cart-icon-wrapper">
-                <ShoppingBag size={44} className="empty-cart-icon" />
+                <ShoppingBag size={48} className="empty-cart-icon" />
               </div>
               <h4>Tu cotización está vacía</h4>
               <p>Agrega hortalizas y frutas frescas desde el catálogo para calcular tu pedido en vivo al mayor o al detal.</p>
@@ -555,51 +289,291 @@ export default function CartDrawer() {
             </div>
           ) : (
             <>
-              {/* VISTA DUAL ESCRITORIO (SIDE-BY-SIDE 2 COLUMNAS) */}
-              <div className="drawer-desktop-split-view">
-                <div className="drawer-split-col-left">
-                  {renderItemsSection()}
-                </div>
-                <div className="drawer-split-col-right">
-                  {renderDispatchSection()}
-                  {renderSummaryCard()}
-                </div>
-              </div>
+              {/* PASO 1: LISTA DE RUBROS & CANTIDADES */}
+              {activeStep === 'items' && (
+                <div className="step-container-items animate-fade-in">
+                  {/* Caja de Progreso de Descuento por Volumen */}
+                  <div className="cart-wholesale-progress-box">
+                    <div className="progress-info">
+                      <span className="progress-title">
+                        <Scale size={15} color="var(--color-verde-hoja-dark)" /> 
+                        Tarifa Mayorista por Rubro (30+ kg)
+                      </span>
+                      <span className="progress-count-pill">
+                        <strong>{wholesaleItemsCount} de {cart.length}</strong> al Mayor
+                      </span>
+                    </div>
+                    <div className="progress-bar-bg">
+                      <div
+                        className="progress-bar-fill"
+                        style={{ width: `${Math.min(100, (wholesaleItemsCount / Math.max(1, cart.length)) * 100)}%` }}
+                      ></div>
+                    </div>
+                    {totalSavingsUsd > 0 ? (
+                      <p className="progress-status-msg text-success">
+                        <Sparkles size={14} className="inline-sparkle" /> 
+                        ¡Estás ahorrando <strong>${totalSavingsUsd.toFixed(2)} USD</strong> en este pedido con tarifa al mayor!
+                      </p>
+                    ) : (
+                      <p className="progress-status-msg">
+                        💡 Agrega 30 kg o más de un rubro individual para activar su tarifa especial al mayor.
+                      </p>
+                    )}
+                  </div>
 
-              {/* VISTA MÓVIL POR PASOS */}
-              <div className="drawer-mobile-stepper-view">
-                {activeStep === 'items' ? (
-                  <div className="mobile-step-content animate-fade-in">
-                    {renderItemsSection()}
+                  <div className="cart-items-header-bar">
+                    <span>Rubros en Cotización ({cart.length})</span>
+                    <button className="btn-clear-all" onClick={onClearCart} title="Vaciar toda la lista">
+                      <Trash2 size={14} /> Vaciar cotización
+                    </button>
                   </div>
-                ) : (
-                  <div className="mobile-step-content animate-fade-in">
-                    {renderDispatchSection()}
-                    {renderSummaryCard()}
+
+                  <div className="cart-items-list-v2">
+                    {cart.map((item) => {
+                      const prod = item.product;
+                      const qty = parseFloat(String(item.qty)) || 0;
+                      const minWholesaleQty = prod.minWholesaleQty || 30;
+                      const isWholesale = qty >= minWholesaleQty;
+                      const unitPrice = isWholesale ? prod.priceMayor : prod.priceDetal;
+                      const itemSubtotal = unitPrice * qty;
+                      const savingPercent = prod.priceDetal > 0
+                        ? Math.round(((prod.priceDetal - prod.priceMayor) / prod.priceDetal) * 100)
+                        : 0;
+
+                      return (
+                        <div key={prod.id} className={`cart-item-card ${isWholesale ? 'item-wholesale-active' : ''}`}>
+                          <div className="item-card-top">
+                            <div className="item-emoji">{prod.emoji}</div>
+                            <div className="item-meta">
+                              <div className="item-title">{prod.name}</div>
+                              <div className="item-unit-rate">
+                                <span className="item-rate-cost">${unitPrice.toFixed(2)} / {prod.unit}</span>
+                                {isWholesale ? (
+                                  <span className="badge-wholesale-inline">✨ Al Mayor (-{savingPercent}%)</span>
+                                ) : (
+                                  <span className="badge-detal-inline">Detal</span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="item-total-col">
+                              <div className="item-subtotal-val">${itemSubtotal.toFixed(2)}</div>
+                              <button
+                                className="btn-remove-item"
+                                onClick={() => onRemoveItem(prod.id)}
+                                title="Eliminar rubro"
+                                aria-label={`Eliminar ${prod.name}`}
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="item-card-bottom">
+                            <QuantitySelector
+                              value={item.qty}
+                              onChange={(newQty) => {
+                                if (newQty !== '' && parseFloat(String(newQty)) <= 0) onRemoveItem(prod.id);
+                                else onUpdateQty(prod.id, newQty);
+                              }}
+                              unit={prod.unit}
+                              min={0}
+                              max={999}
+                              showQuickPills={true}
+                              isWholesaleActive={isWholesale}
+                              minWholesaleQty={minWholesaleQty}
+                              savingPercent={savingPercent}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
+
+              {/* PASO 2: DATOS DEL CLIENTE & DESPACHO */}
+              {activeStep === 'checkout' && (
+                <div className="step-container-checkout animate-fade-in">
+                  <div className="dispatch-info-banner">
+                    <div className="dispatch-banner-header">
+                      <ClipboardList size={18} color="var(--color-verde-hoja-dark)" />
+                      <div>
+                        <h4>Datos del Cliente y Despacho</h4>
+                        <p>Completa tus datos para coordinar el pesaje exacto y horario de despacho en Caracas.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="restaurant-form-section-v2">
+                    <div className="form-group-enhanced">
+                      <label className="form-label-enhanced">
+                        <Building size={14} color="var(--color-verde-hoja)" />
+                        <span>Nombre / Restaurante o Comercio <strong>*</strong></span>
+                      </label>
+                      <input
+                        type="text"
+                        className={`form-input-enhanced ${showValidationErrors && !billingData?.restName?.trim() ? 'input-error' : ''}`}
+                        placeholder="Ej: Trattoria Bellini / Juan Pérez"
+                        value={billingData?.restName || ''}
+                        onChange={(e) => handleBillingChange('restName', e.target.value)}
+                        autoFocus
+                      />
+                      {showValidationErrors && !billingData?.restName?.trim() && (
+                        <span className="field-error-msg">Por favor indica el nombre del cliente o restaurante</span>
+                      )}
+                    </div>
+
+                    <div className="form-row-2col">
+                      <div className="form-group-enhanced">
+                        <label className="form-label-enhanced">
+                          <FileText size={14} color="rgba(13, 13, 13, 0.45)" />
+                          <span>RIF o Cédula (Opcional)</span>
+                        </label>
+                        <input
+                          type="text"
+                          className="form-input-enhanced"
+                          placeholder="Ej: J-12345678-0"
+                          value={billingData?.rif || ''}
+                          onChange={(e) => handleBillingChange('rif', e.target.value)}
+                        />
+                      </div>
+
+                      <div className="form-group-enhanced">
+                        <label className="form-label-enhanced">
+                          <Phone size={14} color="rgba(13, 13, 13, 0.45)" />
+                          <span>Teléfono WhatsApp</span>
+                        </label>
+                        <input
+                          type="tel"
+                          className="form-input-enhanced"
+                          placeholder="Ej: 0414-1234567"
+                          value={billingData?.phone || ''}
+                          onChange={(e) => handleBillingChange('phone', e.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group-enhanced">
+                      <label className="form-label-enhanced">
+                        <MapPin size={14} color="var(--color-verde-hoja)" />
+                        <span>Punto o Zona de Despacho en Caracas <strong>*</strong></span>
+                      </label>
+                      <input
+                        type="text"
+                        className={`form-input-enhanced ${showValidationErrors && !billingData?.zone?.trim() ? 'input-error' : ''}`}
+                        placeholder="Ej: Las Mercedes, Calle París / Chacao..."
+                        value={billingData?.zone || ''}
+                        onChange={(e) => handleBillingChange('zone', e.target.value)}
+                      />
+                      {showValidationErrors && !billingData?.zone?.trim() && (
+                        <span className="field-error-msg">Por favor indica la zona de entrega</span>
+                      )}
+
+                      {/* Píldoras de Selección Rápida de Zonas */}
+                      <div className="quick-zones-container">
+                        <span className="quick-zones-label">Sugerencias rápidas:</span>
+                        <div className="quick-zones-list">
+                          {POPULAR_ZONES.map((zone) => {
+                            const isSelected = billingData?.zone?.toLowerCase().includes(zone.toLowerCase());
+                            return (
+                              <button
+                                key={zone}
+                                type="button"
+                                className={`quick-zone-pill ${isSelected ? 'zone-pill-active' : ''}`}
+                                onClick={() => handleSelectZone(zone)}
+                              >
+                                {zone}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="form-group-enhanced">
+                      <label className="form-label-enhanced">
+                        <ClipboardList size={14} color="rgba(13, 13, 13, 0.45)" />
+                        <span>Observaciones / Preferencias de Calidad</span>
+                      </label>
+                      <textarea
+                        rows={2}
+                        className="form-textarea-enhanced"
+                        placeholder="Ej: Pimentones bien verdes, tomates firmes para rebanar, aguacates listos..."
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="saved-data-notice">
+                      <span>💾 Tus datos se guardan en este dispositivo para futuras cotizaciones.</span>
+                    </div>
+
+                    {/* Resumen de Cotización dentro del Paso 2 */}
+                    <div className="quote-summary-card">
+                      <div className="summary-compact-rows">
+                        <div className="summary-compact-row">
+                          <span>Subtotal Detal:</span>
+                          <span>{formatUSD(subtotalDetalUsd)}</span>
+                        </div>
+                        {totalSavingsUsd > 0 && (
+                          <div className="summary-compact-row saving-compact-row">
+                            <span><Percent size={12} /> Ahorro Al Mayor:</span>
+                            <span className="saving-val">-{formatUSD(totalSavingsUsd)}</span>
+                          </div>
+                        )}
+                        <div className="summary-compact-row total-compact-row">
+                          <span className="total-title">Total Estimado USD:</span>
+                          <span className="total-val-usd">{formatUSD(totalUsd)}</span>
+                        </div>
+                        <div className="summary-compact-row bcv-compact-row">
+                          <span>Ref. BCV ({activeBcvRate.toFixed(2)} Bs/$):</span>
+                          <span className="bcv-val-bs">{formatVES(totalUsd, activeBcvRate)}</span>
+                        </div>
+                      </div>
+
+                      <button 
+                        type="button" 
+                        className="btn btn-whatsapp btn-send-quote" 
+                        onClick={handleSendWhatsapp}
+                      >
+                        <Send size={18} />
+                        <span>Enviar Cotización a WhatsApp</span>
+                      </button>
+
+                      {showValidationErrors && (!billingData?.restName?.trim() || !billingData?.zone?.trim()) && (
+                        <div className="validation-alert-banner">
+                          ⚠️ Completa el <strong>Nombre</strong> y la <strong>Zona de Despacho</strong> arriba para enviar tu cotización.
+                        </div>
+                      )}
+
+                      <p className="whatsapp-disclaimer">
+                        🚚 Confirmación inmediata de disponibilidad, peso exacto y horario de despacho.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>
 
-        {/* Footer Móvil para Paso 1 */}
+        {/* Footer para Paso 1: Botón para Avanzar */}
         {cart.length > 0 && activeStep === 'items' && (
-          <div className="drawer-mobile-footer-step1">
-            <div className="mobile-footer-quick-total">
-              <span className="lbl">Total Estimado:</span>
-              <strong className="val">{formatUSD(totalUsd)}</strong>
-              {totalSavingsUsd > 0 && (
-                <span className="saving-badge-sm">Ahorras {formatUSD(totalSavingsUsd)}</span>
-              )}
+          <div className="drawer-footer-step1">
+            <div className="footer-step1-total">
+              <span className="step1-total-label">Total Estimado:</span>
+              <div className="step1-total-values">
+                <strong className="step1-total-usd">{formatUSD(totalUsd)}</strong>
+                <span className="step1-total-bcv">({formatVES(totalUsd, activeBcvRate)})</span>
+              </div>
             </div>
             <button 
               type="button" 
-              className="btn btn-primary btn-step-continue-mobile" 
+              className="btn btn-primary btn-step-continue" 
               onClick={() => setActiveStep('checkout')}
             >
               <span>Continuar a Despacho</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={18} />
             </button>
           </div>
         )}
