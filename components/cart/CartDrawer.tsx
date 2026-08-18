@@ -508,48 +508,57 @@ export default function CartDrawer() {
                       <span>💾 Tus datos se guardan en este dispositivo para futuras cotizaciones.</span>
                     </div>
 
-                    {/* Resumen de Cotización dentro del Paso 2 */}
-                    <div className="quote-summary-card">
-                      <div className="summary-compact-rows">
-                        <div className="summary-compact-row">
-                          <span>Subtotal Detal:</span>
-                          <span>{formatUSD(subtotalDetalUsd)}</span>
+                    {/* Resumen de Cotización: Dinámico / Desplegable */}
+                    {!isCustomerInfoValid ? (
+                      /* Estado 1: Pestaña inferior Ultra-Reducida con letras pequeñas */
+                      <div className="quote-summary-mini animate-fade-in">
+                        <div className="mini-price-info">
+                          <span className="mini-price-label">Total Estimado:</span>
+                          <strong className="mini-price-usd">{formatUSD(totalUsd)}</strong>
+                          <span className="mini-price-bcv">({formatVES(totalUsd, activeBcvRate)})</span>
                         </div>
-                        {totalSavingsUsd > 0 && (
-                          <div className="summary-compact-row saving-compact-row">
-                            <span><Percent size={12} /> Ahorro Al Mayor:</span>
-                            <span className="saving-val">-{formatUSD(totalSavingsUsd)}</span>
-                          </div>
-                        )}
-                        <div className="summary-compact-row total-compact-row">
-                          <span className="total-title">Total Estimado USD:</span>
-                          <span className="total-val-usd">{formatUSD(totalUsd)}</span>
-                        </div>
-                        <div className="summary-compact-row bcv-compact-row">
-                          <span>Ref. BCV ({activeBcvRate.toFixed(2)} Bs/$):</span>
-                          <span className="bcv-val-bs">{formatVES(totalUsd, activeBcvRate)}</span>
+                        <div className="mini-prompt-text">
+                          <span>✍️ Completa tu Nombre y Zona arriba para activar WhatsApp</span>
                         </div>
                       </div>
-
-                      <button 
-                        type="button" 
-                        className="btn btn-whatsapp btn-send-quote" 
-                        onClick={handleSendWhatsapp}
-                      >
-                        <Send size={18} />
-                        <span>Enviar Cotización a WhatsApp</span>
-                      </button>
-
-                      {showValidationErrors && (!billingData?.restName?.trim() || !billingData?.zone?.trim()) && (
-                        <div className="validation-alert-banner">
-                          ⚠️ Completa el <strong>Nombre</strong> y la <strong>Zona de Despacho</strong> arriba para enviar tu cotización.
+                    ) : (
+                      /* Estado 2: Desplegado en tamaño normal con botón de WhatsApp */
+                      <div className="quote-summary-card quote-summary-card-expanded animate-expand-in">
+                        <div className="summary-compact-rows">
+                          <div className="summary-compact-row">
+                            <span>Subtotal Detal:</span>
+                            <span>{formatUSD(subtotalDetalUsd)}</span>
+                          </div>
+                          {totalSavingsUsd > 0 && (
+                            <div className="summary-compact-row saving-compact-row">
+                              <span><Percent size={12} /> Ahorro Al Mayor:</span>
+                              <span className="saving-val">-{formatUSD(totalSavingsUsd)}</span>
+                            </div>
+                          )}
+                          <div className="summary-compact-row total-compact-row">
+                            <span className="total-title">Total Estimado USD:</span>
+                            <span className="total-val-usd">{formatUSD(totalUsd)}</span>
+                          </div>
+                          <div className="summary-compact-row bcv-compact-row">
+                            <span>Ref. BCV ({activeBcvRate.toFixed(2)} Bs/$):</span>
+                            <span className="bcv-val-bs">{formatVES(totalUsd, activeBcvRate)}</span>
+                          </div>
                         </div>
-                      )}
 
-                      <p className="whatsapp-disclaimer">
-                        🚚 Confirmación inmediata de disponibilidad, peso exacto y horario de despacho.
-                      </p>
-                    </div>
+                        <button 
+                          type="button" 
+                          className="btn btn-whatsapp btn-send-quote" 
+                          onClick={handleSendWhatsapp}
+                        >
+                          <Send size={18} />
+                          <span>Enviar Cotización a WhatsApp</span>
+                        </button>
+
+                        <p className="whatsapp-disclaimer">
+                          🚚 Confirmación inmediata de disponibilidad, peso exacto y horario de despacho.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

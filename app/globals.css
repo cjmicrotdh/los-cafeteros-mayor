@@ -1863,6 +1863,65 @@ img { max-width: 100%; height: auto; display: block; }
     margin-top: 2px;
 }
 
+/* ESTADO 1: PESTAÑA INFERIOR ULTRA-REDUCIDA (DATOS INCOMPLETOS) */
+.quote-summary-mini {
+    background: rgba(13, 13, 13, 0.03);
+    border: 1px dashed rgba(13, 13, 13, 0.15);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 6px;
+    transition: all 0.25s ease;
+}
+
+.mini-price-info {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.72rem;
+}
+
+.mini-price-label {
+    color: rgba(13, 13, 13, 0.55);
+    font-weight: 600;
+}
+
+.mini-price-usd {
+    color: var(--color-verde-hoja-dark);
+    font-size: 0.96rem;
+    font-weight: 800;
+}
+
+.mini-price-bcv {
+    color: rgba(13, 13, 13, 0.45);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+}
+
+.mini-prompt-text {
+    font-size: 0.68rem;
+    color: rgba(13, 13, 13, 0.5);
+    font-weight: 500;
+}
+
+/* ESTADO 2: DESPLEGADO EN TAMAÑO NORMAL (DATOS COMPLETOS) */
+.animate-expand-in {
+    animation: expandIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes expandIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 /* TARJETA DE RESUMEN ELEGANTE Y COMPACTA (REDUCIDA) */
 .quote-summary-card {
     background: var(--color-fondo-crema);
